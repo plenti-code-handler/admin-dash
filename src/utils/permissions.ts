@@ -142,6 +142,14 @@ export const PERMISSION_MODULES: PermissionModule[] = [
     actions: [{ key: 'write', label: 'Write' }],
   },
   {
+    key: 'popup_banners',
+    label: 'Popup banners',
+    actions: [
+      { key: 'read', label: 'Read' },
+      { key: 'write', label: 'Write' },
+    ],
+  },
+  {
     key: 'admin',
     label: 'Admin',
     actions: [{ key: '*', label: 'All admin tools' }],
