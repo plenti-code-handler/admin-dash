@@ -20,6 +20,7 @@ import {
   UsersIcon,
   XMarkIcon,
   CurrencyRupeeIcon,
+  PhotoIcon,
 } from '@heroicons/react/24/outline';
 import { hasModuleAccess } from '@/utils/permissions';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
@@ -31,6 +32,7 @@ type MenuItem = {
   href: string;
   icon: typeof HomeIcon;
   module: string;
+  modules?: string[];
   match?: string[];
 };
 
@@ -47,6 +49,13 @@ const menuItems: MenuItem[] = [
   { name: 'Orders', href: '/dashboard/orders', icon: ShoppingBagIcon, module: 'orders' },
   { name: 'Coupons', href: '/dashboard/coupons', icon: TicketIcon, module: 'coupons' },
   { name: 'Coins', href: '/dashboard/coins', icon: CurrencyRupeeIcon, module: 'coins' },
+  {
+    name: 'Banners',
+    href: '/dashboard/banners',
+    icon: PhotoIcon,
+    module: 'popup_banners',
+    modules: ['popup_banners', 'banners'],
+  },
 ];
 
 type SidebarContextValue = {
@@ -195,7 +204,9 @@ export default function Sidebar() {
   const { permissions } = useMyPermissions();
   const { desktopOpen, mobileOpen, toggleDesktop, closeMobile } = useSidebar();
 
-  const visibleItems = menuItems.filter((item) => hasModuleAccess(permissions, item.module));
+  const visibleItems = menuItems.filter((item) =>
+    (item.modules ?? [item.module]).some((module) => hasModuleAccess(permissions, module))
+  );
 
   return (
     <>

@@ -1,8 +1,8 @@
 export type DiscountType = 'PERCENTAGE' | 'FIXED';
 
 export type QualificationCombinator = 'and' | 'or';
-export type QualificationField = 'new_user' | 'order_count' | 'service_location';
-export type QualificationOperator = '=' | '!=' | '<' | '<=' | '>=' | '>';
+export type QualificationField = 'new_user' | 'order_count' | 'service_location' | 'user_id';
+export type QualificationOperator = '=' | '!=' | '<' | '<=' | '>=' | '>' | 'in' | 'notIn';
 
 export interface QualificationRule {
   field: QualificationField;

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { QueryBuilder, type Field, type RuleGroupType, type RuleType } from 'react-querybuilder';
+import { QueryBuilder, ValueEditor, type Field, type RuleGroupType, type RuleType, type ValueEditorProps } from 'react-querybuilder';
 import 'react-querybuilder/dist/query-builder.css';
 import { api } from '@/services/api';
 import { logger } from '@/utils/logger';
@@ -58,6 +58,31 @@ function getQualificationFields(serviceLocations: LocationOption[]): Field[] {
   ];
 }
 
+function userIdField(): Field {
+  return {
+    name: 'user_id',
+    label: 'User id',
+    defaultOperator: '=',
+    placeholder: 'usr_a',
+    operators: [
+      { name: '=', value: '=', label: '=' },
+      { name: 'in', value: 'in', label: 'in' },
+    ],
+  };
+}
+
+function UserIdValueEditor(props: ValueEditorProps) {
+  if (props.field !== 'user_id') return <ValueEditor {...props} />;
+  const placeholder = props.operator === 'in' ? 'usr_a, usr_b' : 'usr_a';
+  return (
+    <ValueEditor
+      {...props}
+      fieldData={{ ...props.fieldData, placeholder }}
+      title={props.operator === 'in' ? 'Separate user ids with commas' : undefined}
+    />
+  );
+}
+
 function isGroup(node: RuleType | RuleGroupType): node is RuleGroupType {
   return Array.isArray((node as RuleGroupType).rules);
 }
@@ -93,6 +118,17 @@ function normalizeNode(node: RuleType | RuleGroupType): QualificationRule | Qual
   } else if (field === 'order_count') {
     const parsed = Number(rawValue);
     value = Number.isFinite(parsed) ? parsed : 0;
+  } else if (field === 'user_id') {
+    if (operator === 'in') {
+      const items = Array.isArray(rawValue) ? rawValue : String(rawValue ?? '').split(',');
+      const ids = items.map((item) => String(item).trim()).filter(Boolean);
+      if (!ids.length) return null;
+      value = ids;
+    } else {
+      operator = '=';
+      value = String(rawValue ?? '').trim();
+      if (!value) return null;
+    }
   } else if (field === 'service_location') {
     if (node.operator === 'in' || node.operator === '=') operator = '=';
     if (node.operator === 'notIn' || node.operator === '!=') operator = '!=';
@@ -133,6 +169,9 @@ export function fromStoredQualification(
         rules: node.rules.map(hydrate),
       };
     }
+    if (node.field === 'user_id' && Array.isArray(node.value)) {
+      return { ...node, operator: 'in', value: node.value.join(', ') } as RuleType;
+    }
     if (node.field === 'service_location') {
       let operator = node.operator as string;
       if (operator === 'in') operator = '=';
@@ -150,12 +189,14 @@ interface QualificationBuilderProps {
   query: RuleGroupType;
   onChange: (query: RuleGroupType) => void;
   hint?: string;
+  includeUserId?: boolean;
 }
 
 export default function QualificationBuilder({
   query,
   onChange,
   hint = 'Leave empty for no extra rules.',
+  includeUserId = false,
 }: QualificationBuilderProps) {
   const [serviceLocations, setServiceLocations] = useState<LocationOption[]>(
     cachedServiceLocations ?? []
@@ -197,7 +238,10 @@ export default function QualificationBuilder({
     };
   }, []);
 
-  const fields = useMemo(() => getQualificationFields(serviceLocations), [serviceLocations]);
+  const fields = useMemo(() => {
+    const next = getQualificationFields(serviceLocations);
+    return includeUserId ? [...next, userIdField()] : next;
+  }, [includeUserId, serviceLocations]);
 
   return (
     <div>
@@ -206,6 +250,9 @@ export default function QualificationBuilder({
         <span className="ml-1 text-xs font-normal text-gray-500">(Optional)</span>
       </label>
       <p className="mb-2 text-xs text-gray-500">{hint}</p>
+      {includeUserId ? (
+        <p className="mb-2 text-xs text-gray-500">For user id with in, separate ids with commas.</p>
+      ) : null}
       {locationsError ? (
         <p className="mb-2 text-xs text-red-600">{locationsError}</p>
       ) : null}
@@ -217,6 +264,7 @@ export default function QualificationBuilder({
           controlClassnames={{
             queryBuilder: 'queryBuilder-branches',
           }}
+          controlElements={includeUserId ? { valueEditor: UserIdValueEditor } : undefined}
         />
       </div>
     </div>
