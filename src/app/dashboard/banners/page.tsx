@@ -9,34 +9,49 @@ export default function BannersPage() {
   const selected = BANNER_KINDS.find((item) => item.id === kind) ?? BANNER_KINDS[0];
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
-      <header>
-        <h1 className="text-lg font-semibold tracking-tight text-gray-900 sm:text-xl">Banners</h1>
-        <p className="mt-0.5 text-xs text-gray-500 sm:text-sm">
-          Popup banners are live. Carousel and hero banners will use this same section.
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-5">
+      <header className="flex flex-col gap-1">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5F22D9]">Campaigns</p>
+        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Banners</h1>
+        <p className="max-w-2xl text-sm text-gray-500">
+          Choose a placement, then pick a banner from the library to edit it. Popup is the live placement.
         </p>
       </header>
 
-      <div className="flex flex-wrap gap-2">
-        {BANNER_KINDS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            disabled={!item.available}
-            onClick={() => item.available && setKind(item.id)}
-            className={`rounded-full px-3 py-1.5 text-sm ${
-              selected.id === item.id
-                ? 'bg-[#5F22D9] text-white'
-                : 'bg-white text-gray-700 ring-1 ring-gray-200'
-            } disabled:cursor-not-allowed disabled:text-gray-400`}
-          >
-            {item.label}
-            {item.available ? '' : ' · soon'}
-          </button>
-        ))}
+      <div className="grid gap-2 sm:grid-cols-3">
+        {BANNER_KINDS.map((item) => {
+          const active = selected.id === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              disabled={!item.available}
+              onClick={() => item.available && setKind(item.id)}
+              className={`rounded-2xl border px-4 py-3 text-left transition duration-200 ${
+                active
+                  ? 'border-[#5F22D9] bg-white shadow-sm shadow-[#5F22D9]/10'
+                  : 'border-gray-200 bg-white/70 hover:border-gray-300 hover:bg-white'
+              } disabled:cursor-not-allowed disabled:bg-gray-50 disabled:hover:border-gray-200`}
+            >
+              <span className="flex items-center justify-between gap-2">
+                <span className={`text-sm font-semibold ${active ? 'text-gray-900' : 'text-gray-700'}`}>
+                  {item.label}
+                </span>
+                {item.available ? (
+                  active ? <span className="rounded-full bg-[#5F22D9] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">Open</span> : null
+                ) : (
+                  <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-400">Soon</span>
+                )}
+              </span>
+              <span className="mt-1 block text-xs leading-5 text-gray-500">{item.description}</span>
+            </button>
+          );
+        })}
       </div>
 
-      {selected.id === 'popup' ? <PopupBannersPanel /> : null}
+      <div key={selected.id} className="banner-swap">
+        {selected.id === 'popup' ? <PopupBannersPanel /> : null}
+      </div>
     </div>
   );
 }
