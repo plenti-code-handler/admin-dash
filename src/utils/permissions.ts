@@ -150,6 +150,22 @@ export const PERMISSION_MODULES: PermissionModule[] = [
     ],
   },
   {
+    key: 'hero_banners',
+    label: 'Hero banners',
+    actions: [
+      { key: 'read', label: 'Read' },
+      { key: 'write', label: 'Write' },
+    ],
+  },
+  {
+    key: 'carousel_banners',
+    label: 'Carousel banners',
+    actions: [
+      { key: 'read', label: 'Read' },
+      { key: 'write', label: 'Write' },
+    ],
+  },
+  {
     key: 'admin',
     label: 'Admin',
     actions: [{ key: '*', label: 'All admin tools' }],
