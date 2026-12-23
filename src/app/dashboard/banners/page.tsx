@@ -1,11 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import PlacementBannersPanel from '@/components/banners/PlacementBannersPanel';
 import PopupBannersPanel from '@/components/banners/PopupBannersPanel';
 import { BANNER_KINDS, type BannerKindId } from '@/types/banner';
 
 export default function BannersPage() {
-  const [kind, setKind] = useState<BannerKindId>('popup');
+  const [kind, setKind] = useState<BannerKindId>('hero');
   const selected = BANNER_KINDS.find((item) => item.id === kind) ?? BANNER_KINDS[0];
 
   return (
@@ -14,7 +15,7 @@ export default function BannersPage() {
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5F22D9]">Campaigns</p>
         <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Banners</h1>
         <p className="max-w-2xl text-sm text-gray-500">
-          Choose a placement, then pick a banner from the library to edit it. Popup is the live placement.
+          Choose a placement, then pick a banner from the library to edit it.
         </p>
       </header>
 
@@ -51,6 +52,8 @@ export default function BannersPage() {
 
       <div key={selected.id} className="banner-swap">
         {selected.id === 'popup' ? <PopupBannersPanel /> : null}
+        {selected.id === 'hero' ? <PlacementBannersPanel placement="hero" /> : null}
+        {selected.id === 'carousel' ? <PlacementBannersPanel placement="carousel" /> : null}
       </div>
     </div>
   );

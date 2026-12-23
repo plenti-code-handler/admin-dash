@@ -54,7 +54,7 @@ const menuItems: MenuItem[] = [
     href: '/dashboard/banners',
     icon: PhotoIcon,
     module: 'popup_banners',
-    modules: ['popup_banners', 'banners'],
+    modules: ['popup_banners', 'hero_banners', 'carousel_banners', 'banners'],
   },
 ];
 
