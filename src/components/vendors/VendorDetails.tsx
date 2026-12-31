@@ -17,19 +17,42 @@ interface BankAccount {
   account_holder_name: string;
 }
 
+interface CataloguePricingEntry {
+  id?: string;
+  item_type?: string;
+  descriptions?: string[] | null;
+}
+
 interface VendorDetailsProps {
   vendor: Vendor;
   onClose: () => void;
 }
 
+function defaultCatalogueDescriptions(pricing: CataloguePricingEntry[] | undefined) {
+  const descriptions: string[] = [];
+  const seen = new Set<string>();
+  for (const entry of pricing || []) {
+    if (String(entry.id ?? 'default') !== 'default') continue;
+    for (const raw of entry.descriptions || []) {
+      const text = String(raw).trim();
+      if (!text || seen.has(text)) continue;
+      seen.add(text);
+      descriptions.push(text);
+    }
+  }
+  return descriptions;
+}
+
 export default function VendorDetails({ vendor, onClose }: VendorDetailsProps) {
   const [bankDetails, setBankDetails] = useState<BankAccount | null>(null);
+  const [menuDescriptions, setMenuDescriptions] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [imageError, setImageError] = useState(false);
 
   useEffect(() => {
     fetchBankDetails();
+    fetchMenuDescriptions();
   }, [vendor.id]);
 
   const fetchBankDetails = async () => {
@@ -43,6 +66,19 @@ export default function VendorDetails({ vendor, onClose }: VendorDetailsProps) {
     } catch (error) {
       logger.error('Error fetching bank details:', error);
       setError('Failed to load bank details');
+    }
+  };
+
+  const fetchMenuDescriptions = async () => {
+    try {
+      const url = buildApiUrl('/v1/superuser/catalogue/vendor/get', {
+        vendor_id: vendor.id
+      });
+      const response = await axiosClient.get(url);
+      setMenuDescriptions(defaultCatalogueDescriptions(response.data?.catalogue?.pricing));
+    } catch (error) {
+      logger.error('Error fetching vendor catalogue descriptions:', error);
+      setMenuDescriptions([]);
     }
   };
 
@@ -193,11 +229,15 @@ export default function VendorDetails({ vendor, onClose }: VendorDetailsProps) {
         {/* Description Section */}
         <div className="space-y-4">
           <h3 className="text-lg font-medium">Menu Descriptions</h3>
-          <ul className="list-disc pl-5 space-y-1">
-            {vendor.descriptions.map((desc, index) => (
-              <li key={index} className="text-sm text-gray-600">{desc}</li>
-            ))}
-          </ul>
+          {menuDescriptions.length > 0 ? (
+            <ul className="list-disc pl-5 space-y-1">
+              {menuDescriptions.map((desc, index) => (
+                <li key={index} className="text-sm text-gray-600">{desc}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-gray-500">No default catalogue descriptions</p>
+          )}
         </div>
 
         {/* Additional Details */}

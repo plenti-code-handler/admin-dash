@@ -45,6 +45,13 @@ function titleCase(value: string) {
     .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
+function entryDescriptions(entry: PricingEntry) {
+  if (!Array.isArray(entry.descriptions)) return [];
+  return entry.descriptions
+    .map((description) => String(description).trim())
+    .filter(Boolean);
+}
+
 function Money({ value }: { value: number | undefined }) {
   const formatted = formatInr(value);
   return (
@@ -130,9 +137,7 @@ export default function CataloguePricingTable({
                   ? entry.asp - currentEntry.asp
                   : null;
               const packedItem = Boolean(entry.tcs);
-              const descriptions = Array.isArray(entry.descriptions)
-                ? entry.descriptions.filter((description) => String(description).trim())
-                : [];
+              const descriptions = entryDescriptions(entry);
               const rowBg = isNew ? 'bg-indigo-50/50' : 'bg-white';
               const hoverBg = isNew ? 'group-hover:bg-indigo-50' : 'group-hover:bg-gray-50/80';
 
