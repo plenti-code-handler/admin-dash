@@ -10,7 +10,7 @@ export interface Vendor {
   created_at: number;
   vendor_type: VendorType;
   store_manager_name: string | null;
-  descriptions: string[];
+  descriptions?: string[];
   address_url: string;
   pincode: string;
   gst_number: string;
